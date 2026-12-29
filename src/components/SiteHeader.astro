@@ -1,5 +1,5 @@
 ---
-import {readFileSync} from 'node:fs';
+import {mark} from '../lib/mark';
 /*
  * One header for the whole site, so the home page and the blog read as one
  * business. Links are absolute (/#build) so they work from blog pages too.
@@ -12,8 +12,6 @@ const links = [
   { href: '/blog', label: 'Blog' },
 ];
 const path = Astro.url.pathname;
-// Inlined rather than an <img>, so the tile can go clear in dark mode.
-const mark = readFileSync('public/favicon.svg', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '');
 ---
 
 <header class="site-header">
@@ -76,7 +74,7 @@ const mark = readFileSync('public/favicon.svg', 'utf8').replace(/<!--[\s\S]*?-->
   .wordmark { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-xs); line-height: 1.05; text-decoration: none; color: var(--text); margin-right: auto; white-space: nowrap; }
   .wordmark-mark { grid-row: 1 / 3; align-self: center; width: 2.25rem; height: 2.25rem; }
   .wordmark-mark :global(svg) { display: block; }
-  /* The bar is slightly see-through, so even a matching tile would show over the photo. */
+  /* Clear in dark mode: the bar is slightly see-through, so even a matching tile would show over the photo. */
   :global(:root:not([data-theme='light'])) .wordmark-mark :global(.tile) { fill: transparent; }
   .wordmark-name { font-family: var(--font-tech); font-size: 1.2rem; }
   .wordmark-trade { font-family: var(--font-tech); font-size: 0.85rem; color: var(--accent); }

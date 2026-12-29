@@ -1,6 +1,7 @@
 ---
 import {hero} from '../../data/home';
 import {inline} from "../../lib/inline.ts";
+import {mark} from '../../lib/mark';
 ---
 
 <!--
@@ -49,7 +50,13 @@ import {inline} from "../../lib/inline.ts";
     <div class="hero-stage">
         <div class="hero-photo-screen">
             <div class="hero-caption wrap">
-                <p class="hero-name">{hero.name}</p>
+                <p class="hero-name">
+                    <span class="hero-mark" aria-hidden="true" set:html={mark}/>
+                    <span class="hero-line" style={`--letters: steps(${hero.name.length})`}>
+                        <span class="hero-typed">{hero.name}</span>
+                        <span class="hero-cursor" aria-hidden="true"></span>
+                    </span>
+                </p>
                 <p class="hero-blurb">{hero.blurb}</p>
                 <p class="hero-place">{hero.place}</p>
             </div>
@@ -267,9 +274,130 @@ import {inline} from "../../lib/inline.ts";
 
     .hero-name {
         font-family: var(--font-tech);
-        font-size: var(--step-4);
+        display: flex;
+        align-items: center;
+        gap: 0.12em;
+        /* The line takes about 10.3em: keep it on one line on phones. */
+        font-size: min(var(--step-4), 8.2vw);
         line-height: 1.05;
+        white-space: nowrap;
         color: #fff;
+    }
+
+    /* The favicon's prompt, without its tile. Pulled left by the tile's
+       padding, so the arrow lines up with the text below. */
+    .hero-mark {
+        flex: none;
+        width: 1.15em;
+        margin-left: -0.18em;
+        filter: drop-shadow(0 1px 7px rgb(18 1 14 / 0.6));
+    }
+
+    .hero-mark :global(svg) {
+        display: block;
+    }
+
+    .hero-mark :global(.tile) {
+        fill: transparent;
+    }
+
+    /* The mark's own cursor is redrawn below, where it can travel. */
+    .hero-mark :global(.cursor) {
+        display: none;
+    }
+
+    .hero-line {
+        position: relative;
+    }
+
+    /* As wide as the name, so moving it by a percentage moves it by letters.
+       Its ::after is the cursor, sized as in the mark, and at rest it sits
+       there too. */
+    .hero-cursor {
+        position: absolute;
+        inset: 0;
+        transform: translateX(calc(-100% - 0.7em));
+        pointer-events: none;
+    }
+
+    .hero-cursor::after {
+        content: '';
+        position: absolute;
+        left: calc(100% + 0.06em);
+        top: calc(50% + 0.205em);
+        width: 0.341em;
+        height: 0.137em;
+        background: #f6edf3;
+        box-shadow: 0 1px 14px rgb(18 1 14 / 0.6);
+    }
+
+    /* On load: the mark's cursor flashes in place, then leads the name out a
+       letter at a time (Syne Mono's letters are all one width) and waits
+       after it while the rest of the caption fades in. Then (3.1s) it blinks
+       off and comes back in the mark. */
+    @media (prefers-reduced-motion: no-preference) {
+        .hero-typed {
+            display: inline-block;
+            animation: hero-type 1.6s var(--letters) 0.6s backwards;
+        }
+
+        .hero-cursor {
+            animation: hero-wait 1.2s 2.1s, hero-lead 1.6s var(--letters) 0.6s;
+        }
+
+        .hero-cursor::after {
+            animation: hero-flash 0.55s step-end 4, hero-off 0.4s 3.1s;
+        }
+
+        .hero-blurb, .hero-place {
+            animation: hero-appear 0.6s ease 2.3s backwards;
+        }
+
+        .hero-place {
+            animation-delay: 2.5s;
+        }
+
+        @keyframes hero-type {
+            from {
+                clip-path: inset(-0.5em 100% -0.5em 0);
+            }
+            to {
+                clip-path: inset(-0.5em 0 -0.5em 0);
+            }
+        }
+
+        @keyframes hero-lead {
+            from {
+                transform: translateX(-100%);
+            }
+            to {
+                transform: none;
+            }
+        }
+
+        @keyframes hero-wait {
+            from, to {
+                transform: none;
+            }
+        }
+
+        @keyframes hero-off {
+            from, to {
+                opacity: 0;
+            }
+        }
+
+        @keyframes hero-flash {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes hero-appear {
+            from {
+                opacity: 0;
+            }
+        }
     }
 
     .hero-blurb {
