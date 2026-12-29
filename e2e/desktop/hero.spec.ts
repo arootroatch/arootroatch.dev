@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   stage, snapping, scrollY, stageHeight, runLength, captionOpacity, tintOpacity,
   countThrows, throws, holdAt, pitchOpacity, expectAt, wheel, open, expectSettledConsistently,
-  pitchFitsItsStop,
+  SWIPE, trackpad, swipeFromPhoto, pitchFitsItsStop,
 } from '../shared/hero';
 
 /*
@@ -147,39 +147,19 @@ test.describe('hero scene', () => {
     // swipe, long after the snap has stopped the page on the pitch.
     await open(page);
     const run = await runLength(page);
-    await page.mouse.move(100, 300);
-    await page.mouse.wheel(0, run * 2);
-    // About a frame apart, as a trackpad sends them. (Spaced out past the
-    // scene's 300ms rest wait, they would be separate gestures.)
-    for (let delta = 60; delta > 2; delta *= 0.9) {
-      await page.waitForTimeout(16);
-      await page.mouse.wheel(0, Math.round(delta));
-    }
+    await swipeFromPhoto(page, [run * 2, ...SWIPE.slice(5)]);
     await page.waitForTimeout(600);
     await expectAt(page, run);
     await expect.poll(() => stage(page)).toBe('pitch');
   });
 
     test('a second toss right after landing on the pitch goes on down', async ({ page }) => {
-    await open(page);
+    await swipeFromPhoto(page, SWIPE);
     const run = await runLength(page);
     const h = await stageHeight(page);
-    await page.mouse.move(100, 300);
-    const toss = async (from: number) => {
-      // A trackpad swipe: deltas ramp up, then fade out as momentum.
-      for (const delta of [2, 6, 14, 30, 60]) {
-        await page.mouse.wheel(0, delta);
-        await page.waitForTimeout(16);
-      }
-      for (let delta = from; delta > 2; delta *= 0.9) {
-        await page.mouse.wheel(0, Math.round(delta));
-        await page.waitForTimeout(16);
-      }
-    };
-    await toss(60);
     await expectAt(page, run);
     // Tossed again before the first toss's momentum has died down.
-    await toss(60);
+    await trackpad(page, SWIPE);
     await page.waitForTimeout(600);
     expect(await scrollY(page)).toBeGreaterThan(run + 0.2 * h);
   });

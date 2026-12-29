@@ -67,6 +67,47 @@ export const expectSettledConsistently = async (page: Page) => {
   await expect.poll(() => stage(page)).toBe(Math.abs(y) <= 1 ? 'photo' : 'pitch');
 };
 
+/** A trackpad swipe: deltas ramp up, then fade out as momentum. */
+export const SWIPE = [2, 6, 14, 30, 60];
+for (let delta = 60; delta > 2; delta *= 0.9) SWIPE.push(Math.round(delta));
+
+/**
+ * Sends wheel events about a frame apart, as a trackpad does. Returns the
+ * longest the page went between two of them, in ms.
+ */
+export const trackpad = async (page: Page, deltas: number[]) => {
+  await page.evaluate(() => {
+    const w = window as unknown as { longestGap: number };
+    let last = 0;
+    w.longestGap = 0;
+    addEventListener('wheel', () => {
+      const now = performance.now();
+      if (last) w.longestGap = Math.max(w.longestGap, now - last);
+      last = now;
+    }, { passive: true });
+  });
+  await page.mouse.move(100, 300);
+  for (const delta of deltas) {
+    await page.mouse.wheel(0, delta);
+    await page.waitForTimeout(16);
+  }
+  return page.evaluate(() => (window as unknown as { longestGap: number }).longestGap);
+};
+
+/**
+ * Opens the page and swipes from the photo in one unbroken gesture. A busy
+ * machine can stall between events, and the scene rightly takes 300ms of
+ * quiet as the end of the swipe, so a swipe that stalled is done over.
+ */
+export const swipeFromPhoto = async (page: Page, deltas: number[]) => {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await page.goto('about:blank');
+    await open(page);
+    if ((await trackpad(page, deltas)) < 250) return;
+  }
+  throw new Error('This machine is too busy to send an unbroken swipe');
+};
+
 /** Depends on the screen's size, so every suite runs it. */
 export const pitchFitsItsStop = () =>
   test('the whole pitch fits on its stop', async ({ page }) => {
