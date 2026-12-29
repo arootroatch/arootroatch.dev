@@ -78,6 +78,19 @@ const tabs = [
         opacity: 0.7;
     }
 
+    /* Narrow phones: one-line labels at full padding are wider than the
+       screen. Columns fit their labels, which wrap only as a last resort. */
+    @media (max-width: 24rem) {
+        .tabs {
+            grid-template-columns: auto auto;
+        }
+
+        .tab {
+            padding-inline: 0.4em;
+            white-space: normal;
+        }
+    }
+
     @media (min-width: 48rem) {
         .tabs {
             display: inline-flex;
