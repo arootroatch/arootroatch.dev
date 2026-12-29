@@ -16,3 +16,15 @@ trim line (solid) and safe area (dashed) drawn. These pages exist in dev only;
 the production build skips them.
 
 Environment variables: `RESEND_API_KEY`, `HCAPTCHA_SECRET`, `PUBLIC_HCAPTCHA_SITE_KEY`.
+
+## Staging
+
+Pushing to the `staging` branch deploys to `staging.arootroatch.dev`; `main` is
+production. Merge work into `staging`, check it there, then merge `staging`
+into `main`.
+
+- Staging is behind Vercel Authentication, so only people signed in to the
+  Vercel account can see it. `vercel.json` also tells search engines not to
+  index it, since Vercel doesn't do that for a custom domain on a branch.
+- The contact form really sends. Its emails start with `[Staging]`.
+- The environment variables above must also be turned on for Preview in Vercel.

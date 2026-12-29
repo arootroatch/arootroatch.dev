@@ -7,6 +7,7 @@ export const prerender = false;
 const FROM = 'ContactForm <onboarding@resend.dev>';
 const TO = 'arootroatch@gmail.com';
 const SUBJECT = 'Message from contact form';
+const STAGING_HOST = 'staging.arootroatch.dev';
 
 const json = (body: { ok: true } | { error: string }, status: number) =>
   new Response(JSON.stringify(body), {
@@ -102,12 +103,13 @@ export const POST: APIRoute = async ({request}) => {
     return json({error: 'Invalid message'}, 400);
   }
 
+  const label = request.headers.get('host') === STAGING_HOST ? '[Staging] ' : '';
   try {
     const resend = new Resend(RESEND_API_KEY);
     const {error} = await resend.emails.send({
       from: FROM,
       to: TO,
-      subject: `${SUBJECT}: ${senderName.trim()}`,
+      subject: `${label}${SUBJECT}: ${senderName.trim()}`,
       replyTo: senderEmail,
       html: emailHtml(message, senderName.trim(), senderEmail),
       text: `${message}\n\nFrom ${senderName.trim()} (${senderEmail})`,
