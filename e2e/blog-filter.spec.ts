@@ -10,7 +10,9 @@ test('a tag clicked far down the list brings the controls back just under the he
   test.skip(isMobile, 'tag links in entries are hidden on phones');
   await page.goto('/blog');
   const tag = page.locator('.archive a[href^="/blog/tag/"]:not(.chip)').nth(40);
-  await tag.scrollIntoViewIfNeeded();
+  // Instantly: with the page's smooth scrolling, Safari's engine could still be
+  // gliding when the click came, and it landed beside the tag.
+  await tag.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
   await tag.click();
   // Once the smooth scroll stops, the controls sit where the page's
   // scroll-padding puts them: the header plus 1rem.
