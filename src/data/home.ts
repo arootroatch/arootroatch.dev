@@ -212,6 +212,9 @@ export const contact = {
   heading: 'Tell me what you’re trying to get done.',
   body:
     "A sentence or two is plenty. I'll write back within a business day, and we can set up a consult if it sounds like a fit.",
+  sentHeading: 'Message sent.',
+  // The visitor's address follows, so they can spot a typo in it.
+  sentBody: "Thanks for reaching out. I'll write back within a business day, to",
 };
 
 export const game = {

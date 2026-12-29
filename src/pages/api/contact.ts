@@ -81,12 +81,12 @@ export const POST: APIRoute = async ({request}) => {
   // hCaptcha's widget submits its token as `h-captcha-response` in a plain form.
   const token = fields.token ?? fields['h-captcha-response'];
   if (typeof token !== 'string' || token.length === 0) {
-    return json({error: 'Invalid captcha token'}, 400);
+    return json({error: 'Please complete the captcha.'}, 400);
   }
 
   try {
     if (!(await verifyCaptcha(token))) {
-      return json({error: 'Invalid captcha token'}, 400);
+      return json({error: 'The captcha expired. Please complete it again.'}, 400);
     }
   } catch (error) {
     return json({error: getErrorMessage(error)}, 502);
