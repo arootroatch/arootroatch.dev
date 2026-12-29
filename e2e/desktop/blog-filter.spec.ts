@@ -6,8 +6,7 @@ import { expect, test } from '@playwright/test';
  * nothing: only "Any" under Tools, and an empty Topics row.
  */
 
-test('a tag clicked far down the list brings the controls back just under the header', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'tag links in entries are hidden on phones');
+test('a tag clicked far down the list brings the controls back just under the header', async ({ page }) => {
   await page.goto('/blog');
   const tag = page.locator('.archive a[href^="/blog/tag/"]:not(.chip)').nth(40);
   // Instantly: with the page's smooth scrolling, Safari's engine could still be

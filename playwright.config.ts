@@ -9,12 +9,19 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   use: { baseURL: `http://localhost:${PORT}`, trace: 'on-first-retry' },
+  // Each suite holds only what is worth checking there. A test that both need
+  // lives in e2e/shared as a function each suite calls.
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    // Scroll snapping differs between engines, and Alex's visitors are
-    // mostly on iPhones, so the scene is also checked in Safari's engine.
-    { name: 'safari', use: { ...devices['Desktop Safari'] } },
+    { name: 'desktop-chrome', testMatch: 'desktop/**/*.spec.ts', use: { ...devices['Desktop Chrome'] } },
+    // Only the hero: scroll snapping differs between engines, the rest doesn't.
+    { name: 'desktop-safari', testMatch: 'desktop/hero.spec.ts', use: { ...devices['Desktop Safari'] } },
+    { name: 'android', testMatch: 'mobile/**/*.spec.ts', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'iphone',
+      testMatch: 'mobile/**/*.spec.ts',
+      testIgnore: '**/*.android.spec.ts',
+      use: { ...devices['iPhone 15'] },
+    },
   ],
   webServer: {
     // --ignore-lock: Astro otherwise refuses to start beside a running `npm run dev`.

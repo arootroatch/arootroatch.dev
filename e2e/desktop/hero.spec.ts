@@ -1,73 +1,15 @@
-import { expect, test, type Page } from '@playwright/test';
-import { swipe } from './support';
+import { expect, test } from '@playwright/test';
+import {
+  stage, snapping, scrollY, stageHeight, runLength, captionOpacity, tintOpacity,
+  countThrows, throws, holdAt, pitchOpacity, expectAt, wheel, open, expectSettledConsistently,
+  pitchFitsItsStop,
+} from '../shared/hero';
 
 /*
  * The home page's opening scene: a photo stop, then a pitch stop, with
  * mandatory snapping only while inside it. The bugs these lock out were all
  * the shown stage disagreeing with where the page actually was.
  */
-
-const stage = (page: Page) => page.locator('html').getAttribute('data-hero');
-const snapping = (page: Page) => page.evaluate(() => document.documentElement.hasAttribute('data-hero-snap'));
-const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
-const stageHeight = (page: Page) =>
-  page.locator('.hero-stage').evaluate((el) => Math.round(el.getBoundingClientRect().height));
-// Scroll distance from the photo stop to the pitch stop.
-const runLength = (page: Page) =>
-  page.locator('.hero-stop-pitch').evaluate((el) => Math.round((el as HTMLElement).offsetTop));
-const captionOpacity = (page: Page) =>
-  page.locator('.hero-name').evaluate((el) => Number(getComputedStyle(el).opacity));
-const tintOpacity = (page: Page) =>
-  page.locator('.terrain-tint').evaluate((el) => Number(getComputedStyle(el).opacity));
-// Counts transform transitions started on the caption, i.e. throws begun.
-const countThrows = (page: Page) =>
-  page.evaluate(() => {
-    const w = window as unknown as { throws: number };
-    w.throws = 0;
-    document.querySelector('.hero-name')!.addEventListener('transitionrun', (e) => {
-      if ((e as TransitionEvent).propertyName === 'transform') w.throws++;
-    });
-  });
-const throws = (page: Page) => page.evaluate(() => (window as unknown as { throws: number }).throws);
-// Holds the page anywhere, with snapping overridden, to inspect a moment mid-swipe.
-const holdAt = (page: Page, y: number) =>
-  page.evaluate((top) => {
-    document.documentElement.style.scrollSnapType = 'none';
-    window.scrollTo({ top, behavior: 'instant' });
-  }, y);
-const pitchOpacity = (page: Page) =>
-  page.locator('.hero-pitch').evaluate((el) => Number(getComputedStyle(el).opacity));
-
-// Within a pixel of a stop: fractional pixel ratios land a pixel either side.
-const expectAt = (page: Page, y: number) =>
-  expect.poll(async () => Math.abs((await scrollY(page)) - y)).toBeLessThanOrEqual(1);
-
-// A scroll gesture is what snapping responds to. Playwright's synthetic wheel
-// snaps to whichever stop is nearest where it ends, so `fraction` of the gap
-// between stops (the run to the pitch unless `gap` says otherwise) above 0.5
-// moves on and below 0.5 springs back (in Chromium).
-const wheel = async (page: Page, fraction: number, gap?: number) => {
-  await page.mouse.move(100, 300);
-  await page.mouse.wheel(0, Math.round((gap ?? (await runLength(page))) * fraction));
-};
-
-const open = async (page: Page, path = '/') => {
-  await page.goto(path);
-  await expect.poll(() => stage(page)).not.toBeNull();
-};
-
-// Whatever stop the page rests on, the scene must be showing that stop.
-const expectSettledConsistently = async (page: Page) => {
-  const run = await runLength(page);
-  let y = -1;
-  await expect
-    .poll(async () => {
-      y = await scrollY(page);
-      return Math.min(Math.abs(y), Math.abs(y - run));
-    })
-    .toBeLessThanOrEqual(1);
-  await expect.poll(() => stage(page)).toBe(Math.abs(y) <= 1 ? 'photo' : 'pitch');
-};
 
 test.describe('hero scene', () => {
   test('opens on the photo and leaves the caption up to be read', async ({ page }) => {
@@ -90,17 +32,7 @@ test.describe('hero scene', () => {
     await expect.poll(() => captionOpacity(page)).toBe(0);
   });
 
-  test('the whole pitch fits on its stop', async ({ page }) => {
-    await open(page);
-    await wheel(page, 0.6);
-    await expect.poll(() => stage(page)).toBe('pitch');
-    await expect.poll(() => pitchOpacity(page)).toBe(1);
-    const overflow = await page.evaluate(() => {
-      const last = document.querySelector('.hero-pitch-inner')!.lastElementChild!;
-      return Math.round(last.getBoundingClientRect().bottom - window.innerHeight);
-    });
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+  pitchFitsItsStop();
 
   test('a hesitant scroll that springs back leaves the photo showing', async ({ page }) => {
     await open(page);
@@ -287,27 +219,6 @@ test.describe('hero scene', () => {
     await open(page, '/#contact');
     await expect.poll(() => stage(page)).toBe('pitch');
     await expect.poll(() => snapping(page)).toBe(false);
-  });
-
-  test.describe('on a phone', () => {
-    test.skip(({ browserName, isMobile }) => browserName !== 'chromium' || !isMobile, 'touch is a phone interaction');
-
-    test('a short drag that springs back leaves the photo showing', async ({ page }) => {
-      await open(page);
-      const run = await runLength(page);
-      await swipe(page, { x: 200, y: 600 }, -Math.round(run * 0.35));
-      await expectSettledConsistently(page);
-    });
-
-    test('a long drag lands on the pitch, and a short drag back up stays there', async ({ page }) => {
-      await open(page);
-      const run = await runLength(page);
-      await swipe(page, { x: 200, y: 650 }, -Math.round(run * 0.75));
-      await expectAt(page, run);
-      await expect.poll(() => stage(page)).toBe('pitch');
-      await swipe(page, { x: 200, y: 200 }, Math.round(run * 0.35));
-      await expectSettledConsistently(page);
-    });
   });
 
   test.describe('with reduced motion', () => {

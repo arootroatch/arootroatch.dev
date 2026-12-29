@@ -10,8 +10,6 @@ const POST = '/blog/goodbye-reagent-class-components';
 const current = (page: Page) =>
   page.locator('[data-toc-link][aria-current="location"]').allTextContents();
 
-test.skip(({ isMobile }) => isMobile, 'the sidebar is desktop only');
-
 test('marks nothing before the first section is reached', async ({ page }) => {
   await page.goto(POST);
   await page.waitForTimeout(500); // let the observer report
