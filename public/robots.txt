@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://arootroatch-dev.vercel.app/sitemap-index.xml
+Sitemap: https://www.arootroatch.dev/sitemap-index.xml

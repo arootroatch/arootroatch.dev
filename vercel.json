@@ -1,1 +1,17 @@
-{"framework": "astro"}
+{
+  "framework": "astro",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "blog.arootroatch.dev" }],
+      "destination": "https://www.arootroatch.dev/blog",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "blog.arootroatch.dev" }],
+      "destination": "https://www.arootroatch.dev/blog/:path*",
+      "permanent": true
+    }
+  ]
+}

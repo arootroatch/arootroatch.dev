@@ -6,7 +6,7 @@ import sitemap from '@astrojs/sitemap';
 // with `export const prerender = false`.
 export default defineConfig({
   output: 'static',
-  site: 'https://arootroatch-dev.vercel.app',
+  site: 'https://www.arootroatch.dev',
   adapter: vercel(),
   integrations: [sitemap()],
   env: {
