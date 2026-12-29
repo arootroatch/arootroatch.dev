@@ -1,4 +1,5 @@
 ---
+import {readFileSync} from 'node:fs';
 /*
  * One header for the whole site, so the home page and the blog read as one
  * business. Links are absolute (/#build) so they work from blog pages too.
@@ -11,11 +12,14 @@ const links = [
   { href: '/blog', label: 'Blog' },
 ];
 const path = Astro.url.pathname;
+// Inlined rather than an <img>, so the tile can go clear in dark mode.
+const mark = readFileSync('public/favicon.svg', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '');
 ---
 
 <header class="site-header">
   <div class="site-header-inner wrap">
     <a class="wordmark" href="/" aria-label="Alex Root-Roatch, home">
+      <span class="wordmark-mark" aria-hidden="true" set:html={mark}/>
       <span class="wordmark-name">Alex Root-Roatch</span>
       <span class="wordmark-trade">Software craftsman</span>
     </a>
@@ -68,8 +72,12 @@ const path = Astro.url.pathname;
     background: var(--nav-bg);
     border-bottom: 1px solid var(--rule);
   }
-  .site-header-inner { height: 100%; display: flex; align-items: center; gap: var(--space-m); }
-  .wordmark { display: grid; line-height: 1.05; text-decoration: none; color: var(--text); margin-right: auto; }
+  .site-header-inner { height: 100%; display: flex; align-items: center; gap: 0.5rem; }
+  .wordmark { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-xs); line-height: 1.05; text-decoration: none; color: var(--text); margin-right: auto; white-space: nowrap; }
+  .wordmark-mark { grid-row: 1 / 3; align-self: center; width: 2.25rem; height: 2.25rem; }
+  .wordmark-mark :global(svg) { display: block; }
+  /* The bar is slightly see-through, so even a matching tile would show over the photo. */
+  :global(:root:not([data-theme='light'])) .wordmark-mark :global(.tile) { fill: transparent; }
   .wordmark-name { font-family: var(--font-tech); font-size: 1.2rem; }
   .wordmark-trade { font-family: var(--font-tech); font-size: 0.85rem; color: var(--accent); }
   .nav-desktop { display: none; align-items: center; gap: var(--space-m); }
@@ -77,6 +85,7 @@ const path = Astro.url.pathname;
   .nav-desktop a:not(.button):hover, .nav-desktop a[aria-current] { color: var(--text); }
   .nav-cta { padding: 0.55em 1.1em; font-size: 0.9rem; }
   .theme-toggle {
+    flex: none;
     width: 2.4rem; height: 2.4rem; display: grid; place-items: center;
     border: 1px solid var(--card-border); border-radius: 50%; background: var(--card);
     color: var(--text); cursor: pointer;
@@ -103,7 +112,14 @@ const path = Astro.url.pathname;
   .nav-mobile nav a:not(.button) { color: var(--text); text-decoration: none; font-family: var(--font-tech); font-size: var(--step-2); }
   .nav-mobile nav .button { justify-self: start; margin-top: var(--space-s); }
 
+  /* The narrowest phones have no room for the mark beside the name. */
+  @media (max-width: 22rem) {
+    .wordmark { grid-template-columns: 1fr; }
+    .wordmark-mark { display: none; }
+  }
+
   @media (min-width: 56rem) {
+    .site-header-inner { gap: var(--space-m); }
     .nav-desktop { display: flex; }
     .nav-mobile { display: none; }
   }

@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- A terminal prompt made of two pieces of wood in a mitre joint. Colors match
-       src/styles/global.css: plum-700, wheat-light, oak and the dark theme's ivory.
-       favicon.ico and apple-touch-icon.png are drawn from this file. -->
-  <rect width="32" height="32" rx="7" fill="#4e0642"/>
+       src/styles/global.css: plum-700 (the light theme's button), wheat-light, oak and the dark theme's ivory.
+       favicon.ico and apple-touch-icon.png are drawn from this file, and
+       SiteHeader.astro inlines it. -->
+  <rect class="tile" width="32" height="32" rx="7" fill="#4e0642"/>
   <path d="M5 6.5h5.5L18.5 16H13z" fill="#efdfbf"/>
   <path d="M13 16h5.5l-8 9.5H5z" fill="#c9a567"/>
   <rect x="17.5" y="21.7" width="9.5" height="3.8" fill="#f6edf3"/>
