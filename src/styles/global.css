@@ -75,7 +75,7 @@
   /* The one glow color: the page's glow that follows the pointer, and the
      glow inside raised cards. Translucent, so it reads the same over the
      page and over a card. */
-  --glow: color-mix(in srgb, var(--plum-700) 70%, transparent);
+  --glow: color-mix(in srgb, var(--plum-700) 30%, transparent);
   --rule: rgb(236 134 207 / 0.18);
   --card: rgb(255 255 255 / 0.035);
   --card-border: rgb(236 134 207 / 0.16);
