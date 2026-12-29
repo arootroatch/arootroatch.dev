@@ -1,10 +1,11 @@
 /*
  * Shared design system for the home page and the blog.
  *
- * One brand thread runs through both: deep plum and magenta (carried over
- * from the old blog nav and the old portfolio's dark overlay), fine
- * magenta linework, Syne Mono for display type, labels and drawing notes,
- * Inter for reading, and JetBrains Mono only inside code.
+ * One brand thread runs through both: deep plum (carried over from the old
+ * blog nav and the old portfolio's dark overlay) with a wheat accent in dark
+ * mode and plum on white in light mode, fine linework in the accent, Syne
+ * Mono for display type, labels and drawing notes, Inter for reading, and
+ * JetBrains Mono only inside code.
  */
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
@@ -16,18 +17,11 @@
   --plum-850: #240120;
   --plum-800: #300128;
   --plum-700: #4e0642;
-  --magenta-700: #7d1468;
-  --magenta-600: #a01d86;
-  --magenta-500: #c2259e;
-  --magenta-400: #e04fb8;
-  --magenta-300: #ec86cf;
-  --magenta-100: #f8e1f1;
   /* Dark mode's accent: a muted warm wheat that reads on plum without pink. */
   --wheat: #e2ca9c;
   --wheat-light: #efdfbf;
+  --oak: #c9a567; /* a darker wood tone, for hairlines in dark mode and the favicon */
   --wheat-deep: #8f6d2f; /* readable on white */
-  --paper: #fbf6f9;
-  --paper-2: #f3e9ef;
   --ink: #1d0a18;
 
   --font-body: 'Inter Variable', system-ui, sans-serif;
@@ -51,7 +45,6 @@
   --space-2xl: clamp(4.5rem, 3rem + 7vw, 9rem);
 
   --wrap: 72rem;
-  --measure: 66ch;
   --radius: 10px;
   --nav-h: 4rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -76,13 +69,12 @@
      glow inside raised cards. Translucent, so it reads the same over the
      page and over a card. */
   --glow: color-mix(in srgb, var(--plum-700) 30%, transparent);
-  --rule: rgb(236 134 207 / 0.18);
+  --rule: color-mix(in srgb, var(--oak) 18%, transparent);
   --card: rgb(255 255 255 / 0.035);
-  --card-border: rgb(236 134 207 / 0.16);
+  --card-border: color-mix(in srgb, var(--oak) 16%, transparent);
   --graphite: #b9a9b4;
   --nav-bg: rgb(27 1 22 / 0.94);
-  /* The primary button: ivory on plum here, plum on paper in light mode.
-     Magenta stays for links and labels, not big filled shapes. */
+  /* The primary button: ivory on plum here, plum on white in light mode. */
   --button-bg: #f6edf3;
   --button-bg-hover: #fff;
   --button-text: var(--plum-800);
