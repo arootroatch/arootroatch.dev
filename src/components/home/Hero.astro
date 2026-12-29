@@ -276,7 +276,6 @@ import {mark} from '../../lib/mark';
         font-family: var(--font-tech);
         display: flex;
         align-items: center;
-        gap: 0.12em;
         /* The line takes about 10.3em: keep it on one line on phones. */
         font-size: min(var(--step-4), 8.2vw);
         line-height: 1.05;
@@ -284,12 +283,13 @@ import {mark} from '../../lib/mark';
         color: #fff;
     }
 
-    /* The favicon's prompt, without its tile. Pulled left by the tile's
-       padding, so the arrow lines up with the text below. */
+    /* The favicon's prompt, without its tile. Pulled in by the tile's
+       padding, so the arrow lines up with the text below and the cursor sits
+       a letter's gap from the name. */
     .hero-mark {
         flex: none;
         width: 1.15em;
-        margin-left: -0.18em;
+        margin-inline: -0.18em -0.08em;
         filter: drop-shadow(0 1px 7px rgb(18 1 14 / 0.6));
     }
 
@@ -316,7 +316,7 @@ import {mark} from '../../lib/mark';
     .hero-cursor {
         position: absolute;
         inset: 0;
-        transform: translateX(calc(-100% - 0.7em));
+        transform: translateX(calc(-100% - 0.5em));
         pointer-events: none;
     }
 
