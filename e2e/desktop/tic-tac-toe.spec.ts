@@ -44,3 +44,11 @@ test('Reset goes back to the first screen in the middle of a game', async ({ pag
 test('the game no longer appears among the project cards', async ({ page }) => {
   await expect(page.locator('#work h3', { hasText: /Tic-Tac-Toe/i })).toHaveCount(0);
 });
+
+test('the game has a page of its own', async ({ page }) => {
+  await page.goto('/tic-tac-toe');
+  await page.getByRole('button', { name: 'Human vs Human' }).click();
+  await page.getByRole('button', { name: /3x3/ }).click();
+  await page.locator('#index-0').click();
+  await expect(page.locator('#index-0')).toHaveText('X');
+});

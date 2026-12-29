@@ -214,11 +214,10 @@ export const contact = {
     "A sentence or two is plenty. I'll write back within a business day, and we can set up a consult if it sounds like a fit.",
   sentHeading: 'Message sent.',
   // The visitor's address follows, so they can spot a typo in it.
-  sentBody: "Thanks for reaching out. I'll write back within a business day, to",
+  sentBody: "Thanks for reaching out. I'll write back within a business day to",
 };
 
 export const game = {
   // Two parts, so the game's name never breaks at its hyphens.
   heading: ['Care for a game of', 'Tic-Tac-Toe?'],
-  site: 'https://tic-tac-toe.arootroatch.dev/',
 };

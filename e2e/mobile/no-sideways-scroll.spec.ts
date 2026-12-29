@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
  * were, on phones under 380px, so the page slid sideways.
  */
 
-const PAGES = ['/', '/blog', '/blog/adding-clojurescript-to-a-clojure-speclj-project-part-1'];
+const PAGES = ['/', '/tic-tac-toe', '/blog', '/blog/adding-clojurescript-to-a-clojure-speclj-project-part-1'];
 const NARROWEST = 320;
 
 for (const path of PAGES) {

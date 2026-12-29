@@ -55,5 +55,5 @@ But wait! Another error! For some reason (seemingly related to p5.js), my Quil d
 
 ## Care for a Game?
 
-<iframe src="https://tic-tac-toe.arootroatch.dev" id="ttt-iframe"></iframe>
+[Play tic-tac-toe](/tic-tac-toe)
 

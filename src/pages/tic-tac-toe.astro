@@ -1,0 +1,49 @@
+---
+/*
+ * The tic-tac-toe game on a page of its own. tic-tac-toe.arootroatch.dev
+ * redirects here (vercel.json).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Game from '../components/Game.astro';
+---
+
+<BaseLayout
+        title="Tic-Tac-Toe | Alex Root-Roatch"
+        description="Play tic-tac-toe on a 3x3 or 4x4 board, against a friend or the computer. Written in ClojureScript by Alex Root-Roatch."
+        pointerGlow
+>
+    <div class="game-page wrap">
+        <h1>Tic-Tac-Toe</h1>
+        <Game/>
+        <a class="game-source" href="https://github.com/arootroatch/tic-tac-toe-clojure" target="_blank" rel="noopener">See
+            the code on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/glow-follow';
+</script>
+
+<style>
+    .game-page {
+        max-width: 40rem;
+        display: grid;
+        gap: var(--space-m);
+        padding-block: var(--space-l) var(--space-xl);
+        text-align: center;
+    }
+
+    h1 {
+        font-size: var(--step-4);
+    }
+
+    .game-source {
+        justify-self: center;
+        font-size: var(--step--1);
+        color: var(--text-muted);
+    }
+
+    .game-source:hover {
+        color: var(--accent);
+    }
+</style>
