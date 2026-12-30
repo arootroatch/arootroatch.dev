@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
-import { file, glob } from 'astro/loaders';
+import { glob } from 'astro/loaders';
 import { AUDIENCE_KEYS } from './lib/posts';
 
 // Tags are the only taxonomy: 1–2 technologies (logos come from src/lib/tech.ts)
@@ -25,21 +25,11 @@ const blog = defineCollection({
     tags,
     audience,
     featured: z.boolean().default(false),
+    // Set on a post also published on the Clean Coders blog: the site then
+    // links there, and this copy is only a backup with no page of its own.
+    // Delete the line to publish the copy here instead.
+    cleanCoders: z.url().optional(),
   }),
 });
 
-// Posts written for other sites (Clean Coders), listed alongside local ones.
-const external = defineCollection({
-  loader: file('./src/content/external/clean-coders.yaml'),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.coerce.date(),
-    url: z.url(),
-    tags,
-    audience,
-    featured: z.boolean().default(true),
-  }),
-});
-
-export const collections = { blog, external };
+export const collections = { blog };

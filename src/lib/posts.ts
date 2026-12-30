@@ -30,21 +30,21 @@ export interface Writing {
 
 const newestFirst = (a: { date: Date }, b: { date: Date }) => b.date.valueOf() - a.date.valueOf();
 
+/** The posts with a page here, so not the ones that link to Clean Coders. */
 export async function getPostsNewestFirst(): Promise<Post[]> {
-  const posts = await getCollection('blog');
+  const posts = await getCollection('blog', ({data}) => !data.cleanCoders);
   return posts.sort((a, b) => newestFirst(a.data, b.data));
 }
 
 type Listed = Writing & { featured: boolean };
 
 async function loadWriting(): Promise<Listed[]> {
-  const [local, external] = await Promise.all([getCollection('blog'), getCollection('external')]);
-  const pick = ({title, description, date, tags, audience, featured}: Omit<Listed, 'href' | 'external'>) =>
-    ({title, description, date, tags, audience, featured});
-  return [
-    ...local.map(({id, data}) => ({...pick(data), href: `/blog/${id}`, external: false})),
-    ...external.map(({data}) => ({...pick(data), href: data.url, external: true})),
-  ].sort(newestFirst);
+  const posts = await getCollection('blog');
+  return posts.map(({id, data: {title, description, date, tags, audience, featured, cleanCoders}}) => ({
+    title, description, date, tags, audience, featured,
+    href: cleanCoders ?? `/blog/${id}`,
+    external: Boolean(cleanCoders),
+  })).sort(newestFirst);
 }
 
 const toWriting = ({featured: _, ...w}: Listed): Writing => w;
@@ -55,10 +55,10 @@ export async function getAllWriting(): Promise<Writing[]> {
 }
 
 /**
- * Featured local posts (`featured: true`) and featured external posts, newest
- * first; used by /blog and the home page. The home page sells the business, so
- * only posts for developers or business owners qualify: a faith-only post is
- * never returned here, even if it is marked featured.
+ * Featured posts (`featured: true`), here or on Clean Coders, newest first;
+ * used by /blog and the home page. The home page sells the business, so only
+ * posts for developers or business owners qualify: a faith-only post is never
+ * returned here, even if it is marked featured.
  */
 export async function getFeaturedWriting(): Promise<Writing[]> {
   return (await loadWriting())

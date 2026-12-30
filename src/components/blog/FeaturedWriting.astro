@@ -28,7 +28,7 @@ const {items} = Astro.props;
                     {item.external && <span class="sheet-ext">on Clean Coders<span aria-hidden="true"> ↗</span></span>}
                   </p>
                   <h3 class="sheet-title">
-                      <a href={item.href} rel={item.external ? 'noopener' : undefined}>
+                      <a href={item.href} target="_blank" rel={item.external ? 'noopener' : undefined}>
                           <InlineCode text={item.title}/>
                       </a>
                   </h3>

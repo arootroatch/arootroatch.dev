@@ -51,7 +51,7 @@ const anyShown = items.some(shown);
                             <time class="entry-date" datetime={e.date.toISOString()}>{formatShortDate(e.date)}</time>
                             <div class="entry-main">
                                 <h3 class="entry-title">
-                                    <a href={e.href} rel={e.external ? 'noopener' : undefined}>
+                                    <a href={e.href} target="_blank" rel={e.external ? 'noopener' : undefined}>
                                         <InlineCode text={e.title}/>
                                     </a>
                                   {e.external && <span class="entry-ext">on Clean Coders<span
