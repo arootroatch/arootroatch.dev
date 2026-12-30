@@ -14,9 +14,8 @@ import {slugifyTag} from '../../lib/tech';
 interface Props {
   items: Writing[];
   state: FilterState;
-  emptyNote: string;
 }
-const {items, state, emptyNote} = Astro.props;
+const {items, state} = Astro.props;
 
 const years = new Map<number, Writing[]>();
 for (const item of items) {
@@ -75,7 +74,7 @@ const anyShown = items.some(shown);
           </section>
   ))}
     <p class="ledger-empty" data-empty hidden={anyShown}>
-        <span data-empty-note>{emptyNote}</span> <a href="/blog" data-reset>Show every post</a>
+        Nothing on the bench matches that. <a href="/blog" data-reset>Show every post</a>
     </p>
 </div>
 

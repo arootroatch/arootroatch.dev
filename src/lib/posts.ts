@@ -55,6 +55,17 @@ export async function getAllWriting(): Promise<Writing[]> {
 }
 
 /**
+ * The audiences worth filtering by: those with posts. With only one there is
+ * nothing to choose between, so it's none; tabs, /blog/for/ pages and the
+ * labels on posts all appear once a second audience has a post.
+ */
+export async function getAudienceFilters(): Promise<Audience[]> {
+  const all = await loadWriting();
+  const inUse = AUDIENCE_KEYS.filter((a) => all.some((w) => w.audience.includes(a)));
+  return inUse.length > 1 ? inUse : [];
+}
+
+/**
  * Featured posts (`featured: true`), here or on Clean Coders, newest first;
  * used by /blog and the home page. The home page sells the business, so only
  * posts for developers or business owners qualify: a faith-only post is never

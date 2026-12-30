@@ -4,16 +4,17 @@
  * link to a static page (/blog, /blog/for/<slug>); on /blog the filter script
  * switches in place instead.
  */
-import {AUDIENCES, AUDIENCE_KEYS, type Audience} from '../../lib/posts';
+import {AUDIENCES, type Audience} from '../../lib/posts';
 
 interface Props {
   current?: Audience;
+  audiences: Audience[];
   counts: Record<Audience | 'all', number>;
 }
-const {current, counts} = Astro.props;
+const {current, audiences, counts} = Astro.props;
 const tabs = [
   {key: '', label: 'All', href: '/blog', count: counts.all},
-  ...AUDIENCE_KEYS.map((key) => ({
+  ...audiences.map((key) => ({
     key,
     label: AUDIENCES[key].label,
     href: `/blog/for/${AUDIENCES[key].slug}`,

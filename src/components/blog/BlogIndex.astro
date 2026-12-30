@@ -12,7 +12,7 @@ import AudienceTabs from './AudienceTabs.astro';
 import TagFilter from './TagFilter.astro';
 import PostList from './PostList.astro';
 import {
-  AUDIENCES, AUDIENCE_KEYS, countTags, getAllWriting, getFeaturedWriting, yearOf, type Audience,
+  AUDIENCE_KEYS, countTags, getAllWriting, getAudienceFilters, getFeaturedWriting, yearOf, type Audience,
 } from '../../lib/posts';
 import type {FilterState} from '../../lib/filter';
 
@@ -25,6 +25,7 @@ interface Props {
 const {audience, tag, title, description} = Astro.props;
 
 const all = await getAllWriting();
+const audiences = await getAudienceFilters();
 const featured = !audience && !tag ? await getFeaturedWriting() : [];
 const inAudience = audience ? all.filter((w) => w.audience.includes(audience)) : all;
 const tagCounts = new Map(countTags(inAudience).map((t) => [t.slug, t.count]));
@@ -34,9 +35,6 @@ const audienceCounts = Object.fromEntries([
 ]) as Record<Audience | 'all', number>;
 const state: FilterState = {audience: audience ?? '', tag: tag ?? '', query: ''};
 const span = `${yearOf(all.at(-1)!.date)}–${yearOf(all[0].date)}`;
-const emptyNote = audience && audienceCounts[audience] === 0
-  ? `Posts ${AUDIENCES[audience].label.toLowerCase()} are still on the workbench. Check back soon.`
-  : 'Nothing on the bench matches that.';
 ---
 
 <BaseLayout title={title} description={description} pointerGlow>
@@ -54,11 +52,11 @@ const emptyNote = audience && audienceCounts[audience] === 0
         <section class="archive" aria-labelledby="archive-h">
             <h2 id="archive-h" class="visually-hidden">All posts</h2>
             <div class="archive-controls">
-                <AudienceTabs current={audience} counts={audienceCounts}/>
+                {audiences.length > 0 && <AudienceTabs current={audience} audiences={audiences} counts={audienceCounts}/>}
                 <TagFilter tags={countTags(all)} counts={tagCounts} total={inAudience.length} current={tag}/>
                 <p class="archive-status" role="status" data-status></p>
             </div>
-            <PostList items={all} state={state} emptyNote={emptyNote}/>
+            <PostList items={all} state={state}/>
         </section>
     </div>
 </BaseLayout>
@@ -80,7 +78,6 @@ const emptyNote = audience && audienceCounts[audience] === 0
     const search = root.querySelector<HTMLInputElement>('[data-search]')!;
     const status = root.querySelector<HTMLElement>('[data-status]')!;
     const empty = root.querySelector<HTMLElement>('[data-empty]')!;
-    const emptyNote = root.querySelector<HTMLElement>('[data-empty-note]')!;
     const tagOf = (a: HTMLAnchorElement) => (a.hasAttribute('data-tag-all') ? '' : a.pathname.match(/^\/blog\/tag\/([^/]+)/)?.[1]);
     const plural = (n: number) => `${n} post${n === 1 ? '' : 's'}`;
     const baseTitle = 'Blog | Alex Root-Roatch';
@@ -105,7 +102,7 @@ const emptyNote = audience && audienceCounts[audience] === 0
         const total = Number(count.dataset.total);
         count.textContent = n === total ? plural(total) : `${n} of ${total}`;
       }
-      const activeTab = tabs.find((t) => t.dataset.audience === state.audience)!;
+      const activeTab = tabs.find((t) => t.dataset.audience === state.audience); // none without tabs
       tabs.forEach((t) => (t === activeTab ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')));
       for (const c of chips) {
         const slug = tagOf(c);
@@ -115,28 +112,24 @@ const emptyNote = audience && audienceCounts[audience] === 0
         c.toggleAttribute('aria-current', slug === state.tag);
         if (slug === state.tag) c.setAttribute('aria-current', 'true');
       }
-      // An audience with no posts yet gets no tag or search controls.
       // A chip group with nothing left to pick is hidden too.
       root.querySelectorAll<HTMLElement>('[data-chip-group]').forEach((g) => {
         const chipsIn = [...g.querySelectorAll<HTMLElement>('a.chip:not([data-tag-all])')];
-        g.hidden = inAudience.length === 0 || (chipsIn.length > 0 && chipsIn.every((c) => c.hidden));
+        g.hidden = chipsIn.length > 0 && chipsIn.every((c) => c.hidden);
       });
       const tagName = state.tag ? chips.find((c) => tagOf(c) === state.tag)?.dataset.name : '';
       const filtered = state.audience || state.tag || state.query.trim();
       status.textContent = filtered && shown > 0 ? `Showing ${plural(shown)} of ${rows.length}` : '';
       empty.hidden = shown > 0;
-      emptyNote.textContent = state.audience && inAudience.length === 0
-        ? `Posts ${activeTab.dataset.label!.toLowerCase()} are still on the workbench. Check back soon.`
-        : 'Nothing on the bench matches that.';
 
       // Keep the address shareable: audience in the path, tag in the path or query.
-      const url = new URL(activeTab.href);
+      const url = new URL(activeTab?.href ?? '/blog', location.href);
       if (state.tag) {
         if (state.audience) url.searchParams.set('tag', state.tag);
         else url.pathname = `/blog/tag/${state.tag}`;
       }
       if (url.href !== location.href) history.replaceState(null, '', url);
-      const label = [tagName, state.audience ? activeTab.dataset.label : ''].filter(Boolean).join(' · ');
+      const label = [tagName, state.audience ? activeTab?.dataset.label : ''].filter(Boolean).join(' · ');
       document.title = label ? `${label} | ${baseTitle}` : baseTitle;
     };
 
