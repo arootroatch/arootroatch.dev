@@ -9,7 +9,7 @@ export const hero = {
   // Second screen: the pitch, once the photo has fallen into the page.
   heading: 'Hand-crafted software to help you run *your business your way*.',
   lede:
-    "I'm Alex Root-Roatch. I partner with businesses across Middle Tennessee to build high-quality custom software, from simple websites to complex automations that help keep your business moving.",
+    "You didn't start a business to do paperwork. Whatever keeps you at the desk after closing, from invoices to scheduling to typing the same thing in twice, I can build software to handle it.",
 };
 
 export type DrawingKind = 'sync' | 'calendar' | 'elevation' | 'devices';
