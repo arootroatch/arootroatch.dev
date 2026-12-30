@@ -564,6 +564,13 @@ import {mark} from '../../lib/mark';
         opacity 0.22s cubic-bezier(0.4, 0, 1, 1) calc(0.22s + var(--i, 0) * 0.04s);
     }
 
+    /* Gone once tossed. Its opacity alone isn't enough: Chrome still paints
+       the load's delayed fade-in over the pitch if that is reached first. */
+    html[data-js][data-hero='pitch'] .hero-caption {
+        visibility: hidden;
+        transition: visibility 0s 0.6s;
+    }
+
     html[data-js]:is([data-hero='leaving'], [data-hero='pitch']) .hero-scroll {
         opacity: 0;
         transition: opacity 0.2s;
