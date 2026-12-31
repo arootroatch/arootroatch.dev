@@ -106,6 +106,7 @@ const labelLeft = (x: number) => x === eastmost;
 
     .terrain-map {
         --map-o: 0.36;
+        --contour-o: 0.7; /* the lines alone: quiet behind body text, towns stay clear */
         position: absolute;
         top: 0;
         left: 0;
@@ -128,6 +129,7 @@ const labelLeft = (x: number) => x === eastmost;
 
     :global(:root[data-theme='light']) .terrain-map {
         --map-o: 0.18;
+        --contour-o: 1;
     }
 
     /*
@@ -186,7 +188,7 @@ const labelLeft = (x: number) => x === eastmost;
         stroke: var(--line);
         stroke-width: 1;
         vector-effect: non-scaling-stroke;
-        opacity: calc(0.35 + var(--k) * 0.65);
+        opacity: calc((0.35 + var(--k) * 0.65) * var(--contour-o));
     }
 
     /* Town dots belong to the About story: terrain.ts shows them only while
