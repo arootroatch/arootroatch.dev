@@ -95,17 +95,30 @@ export const trackpad = async (page: Page, deltas: number[]) => {
 };
 
 /**
+ * Everything costly to draw that these swipes don't check, kept in the layout.
+ * CI has no graphics card, and WebKit there can't draw it at speed.
+ */
+const PLAIN = `
+  .terrain, main > section:not(.hero) { visibility: hidden !important; }
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+`;
+
+/**
  * Opens the page and swipes from the photo in one unbroken gesture. A busy
  * machine can stall between events, and the scene rightly takes 300ms of
  * quiet as the end of the swipe, so a swipe that stalled is done over.
  */
 export const swipeFromPhoto = async (page: Page, deltas: number[]) => {
+  const stalls: number[] = [];
   for (let attempt = 0; attempt < 5; attempt++) {
     await page.goto('about:blank');
     await open(page);
-    if ((await trackpad(page, deltas)) < 250) return;
+    await page.addStyleTag({ content: PLAIN });
+    const longestGap = await trackpad(page, deltas);
+    if (longestGap < 250) return;
+    stalls.push(Math.round(longestGap));
   }
-  throw new Error('This machine is too busy to send an unbroken swipe');
+  throw new Error(`This machine is too busy to send an unbroken swipe: it stalled for ${stalls.join(', ')} ms`);
 };
 
 /** Depends on the screen's size, so every suite runs it. */
