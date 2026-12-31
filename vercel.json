@@ -9,6 +9,12 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "tic-tac-toe.arootroatch.dev" }],
+      "destination": "https://www.arootroatch.dev/tic-tac-toe",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "tic-tac-toe.arootroatch.dev" }],
       "destination": "https://www.arootroatch.dev/tic-tac-toe",
