@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { DEV_PORT } from '../../playwright.config';
 
 /*
  * The type system: Syne Mono for display and labels, Inter for reading,
@@ -31,7 +32,7 @@ const styledText = (page: Page) =>
 
 // The business card is set entirely in Syne Mono. Inter is for website copy.
 test('the business card uses only Syne Mono', async ({ page }) => {
-  await page.goto('/print');
+  await page.goto(`http://localhost:${DEV_PORT}/print`);
   const families = new Set((await styledText(page)).map((s) => s.family.split(',')[0].replace(/"/g, '').trim()));
   expect([...families].sort()).toEqual(['Syne Mono']);
 });

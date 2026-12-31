@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Not 4321, so `npm run dev` can keep running during the tests.
 const PORT = 4322;
+// Not 4323 either: `npm run cards` uses it.
+export const DEV_PORT = 4324;
 
 export default defineConfig({
   testDir: './e2e',
@@ -23,11 +25,22 @@ export default defineConfig({
       use: { ...devices['iPhone 15'] },
     },
   ],
-  webServer: {
-    // --ignore-lock: Astro otherwise refuses to start beside a running `npm run dev`.
-    command: `npx astro dev --port ${PORT} --ignore-lock`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      // The built site, not `astro dev`: dev inlines the CSS, which hides bugs
+      // that come from stylesheets arriving after the scripts.
+      command: `npx astro build && node scripts/serve-build.mjs ${PORT}`,
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
+      // Only for the business card at /print, which is never built.
+      // --ignore-lock: Astro otherwise refuses to start beside a running `npm run dev`.
+      command: `npx astro dev --port ${DEV_PORT} --ignore-lock`,
+      url: `http://localhost:${DEV_PORT}/print`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 });
