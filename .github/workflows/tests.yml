@@ -17,7 +17,13 @@ jobs:
     name: Tests
     # Not macOS: its runners can be so scarce that the job times out in the queue.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Has the browsers and their system packages already installed: downloading
+    # those can take longer than the whole job is allowed. Its version must match
+    # @playwright/test in package-lock.json, so update the two together.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --init --ipc=host
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
@@ -33,9 +39,6 @@ jobs:
 
       - name: Run unit tests
         run: npm test
-
-      - name: Install browsers
-        run: npx playwright install --with-deps chromium webkit
 
       - name: Run Playwright tests
         run: npm run test:e2e
