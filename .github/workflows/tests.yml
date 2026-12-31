@@ -15,8 +15,8 @@ jobs:
   # Vercel's Deployment Checks find this job by its name: rename it there too.
   tests:
     name: Tests
-    # Linux runners draw the hero too slowly in WebKit for its swipe tests.
-    runs-on: macos-15
+    # Not macOS: its runners can be so scarce that the job times out in the queue.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -35,7 +35,7 @@ jobs:
         run: npm test
 
       - name: Install browsers
-        run: npx playwright install chromium webkit
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Run Playwright tests
         run: npm run test:e2e
