@@ -66,9 +66,10 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
 <script is:inline>
   // Shared scroll reveal: one observer, each element revealed once.
   //
-  // Keep this inline. Safari runs module scripts without waiting for
-  // stylesheets, so on a first visit the ones that measure the page (the hero
-  // scene, the contour map) would find it unstyled. A plain inline script does
+  // Keep this inline. The build puts the CSS in the HTML, but if it is ever
+  // linked again: Safari runs module scripts without waiting for stylesheets,
+  // so on a first visit the ones that measure the page (the hero scene, the
+  // contour map) would find it unstyled. A plain inline script does
   // wait for them, and modules run only once the parser is past it.
   (function () {
     const els = document.querySelectorAll('.reveal');

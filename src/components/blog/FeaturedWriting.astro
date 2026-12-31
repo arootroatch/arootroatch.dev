@@ -151,9 +151,11 @@ const {items} = Astro.props;
         inset: 0;
     }
 
+    /* Not --font-mono: the home page has no other code, so it would download
+       that whole font for a word in a title. */
     .sheet-desc :global(code), .sheet-title :global(code) {
-        font-family: var(--font-mono);
-        font-size: 0.85em;
+        font-family: var(--font-tech);
+        font-size: inherit;
         color: var(--accent);
     }
 

@@ -4,7 +4,8 @@ import { holdAt, open, pitchFitsItsStop, runLength, snapping, stage, tintOpacity
 pitchFitsItsStop();
 
 // A first visit on a slow connection. Safari runs module scripts without
-// waiting for stylesheets, and the scene measures the page as it starts.
+// waiting for stylesheets, and the scene measures the page as it starts. The
+// build inlines the CSS, so this only bites if it is ever linked again.
 test('the scene works when the stylesheets arrive late', async ({ page }) => {
   await page.route('**/*.css', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1000));

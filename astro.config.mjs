@@ -8,6 +8,8 @@ export default defineConfig({
   output: 'static',
   site: 'https://www.arootroatch.dev',
   adapter: vercel(),
+  // CSS goes in the HTML: a first visit paints without waiting for more files.
+  build: { inlineStylesheets: 'always' },
   integrations: [sitemap()],
   env: {
     schema: {
