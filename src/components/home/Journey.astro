@@ -173,7 +173,7 @@ const first = journey.stops[0];
 
     html[data-js] .stop .stop-body {
         transition: opacity 0.6s ease;
-        opacity: 0.55;
+        opacity: 0.65; /* any lower and light mode's accent text fails 4.5:1 contrast */
     }
 
     html[data-js] .stop.is-active .stop-body {
