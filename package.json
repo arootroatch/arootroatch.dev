@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "vitest run",
     "test:e2e": "playwright test",
     "cards": "node scripts/print-cards.mjs"
   },
@@ -30,6 +31,7 @@
     "d3-contour": "^4.0.3",
     "pngjs": "^7.0.0",
     "qrcode-generator": "^2.0.4",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }
