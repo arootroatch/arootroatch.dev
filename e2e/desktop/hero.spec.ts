@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   stage, snapping, scrollY, stageHeight, runLength, captionOpacity, tintOpacity,
   countThrows, throws, holdAt, pitchOpacity, expectAt, wheel, open, expectSettledConsistently,
-  SWIPE, trackpad, swipeFromPhoto, pitchFitsItsStop,
+  pitchFitsItsStop,
 } from '../shared/hero';
 
 /*
@@ -140,29 +140,6 @@ test.describe('hero scene', () => {
     await expectAt(page, 0);
     await expect.poll(() => snapping(page)).toBe(true);
     await expect.poll(() => stage(page)).toBe('photo');
-  });
-
-  test('a trackpad swipe\'s trailing momentum stays on the pitch', async ({ page }) => {
-    // macOS keeps sending fading wheel events for a second or so after a
-    // swipe, long after the snap has stopped the page on the pitch.
-    await open(page);
-    const run = await runLength(page);
-    // Short of the scene's end in total: past that the page is let go for good.
-    await swipeFromPhoto(page, [run, ...SWIPE.slice(5)]);
-    await page.waitForTimeout(600);
-    await expectAt(page, run);
-    await expect.poll(() => stage(page)).toBe('pitch');
-  });
-
-    test('a second toss right after landing on the pitch goes on down', async ({ page }) => {
-    await swipeFromPhoto(page, SWIPE);
-    const run = await runLength(page);
-    const h = await stageHeight(page);
-    await expectAt(page, run);
-    // Tossed again before the first toss's momentum has died down.
-    await trackpad(page, SWIPE);
-    await page.waitForTimeout(600);
-    expect(await scrollY(page)).toBeGreaterThan(run + 0.2 * h);
   });
 
     test('a fling from the photo stops on the pitch', async ({ page }) => {

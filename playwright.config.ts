@@ -5,6 +5,8 @@ const PORT = 4322;
 // Not 4323 either: `npm run cards` uses it.
 export const DEV_PORT = 4324;
 
+const SWIPES = 'desktop/hero-swipe.spec.ts';
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -14,7 +16,12 @@ export default defineConfig({
   // Each suite holds only what is worth checking there. A test that both need
   // lives in e2e/shared as a function each suite calls.
   projects: [
-    { name: 'desktop-chrome', testMatch: 'desktop/**/*.spec.ts', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'desktop-chrome',
+      testMatch: 'desktop/**/*.spec.ts',
+      testIgnore: SWIPES,
+      use: { ...devices['Desktop Chrome'] },
+    },
     // Only the hero: scroll snapping differs between engines, the rest doesn't.
     { name: 'desktop-safari', testMatch: 'desktop/hero.spec.ts', use: { ...devices['Desktop Safari'] } },
     { name: 'android', testMatch: 'mobile/**/*.spec.ts', use: { ...devices['Pixel 7'] } },
@@ -23,6 +30,23 @@ export default defineConfig({
       testMatch: 'mobile/**/*.spec.ts',
       testIgnore: '**/*.android.spec.ts',
       use: { ...devices['iPhone 15'] },
+    },
+    // Timed swipes need the machine to themselves: after all the rest, one
+    // engine and one test at a time. If an earlier suite fails, these are
+    // skipped; add --no-deps to run them alone.
+    {
+      name: 'swipes-chrome',
+      testMatch: SWIPES,
+      use: { ...devices['Desktop Chrome'] },
+      workers: 1,
+      dependencies: ['desktop-chrome', 'desktop-safari', 'android', 'iphone'],
+    },
+    {
+      name: 'swipes-safari',
+      testMatch: SWIPES,
+      use: { ...devices['Desktop Safari'] },
+      workers: 1,
+      dependencies: ['swipes-chrome'],
     },
   ],
   webServer: [
