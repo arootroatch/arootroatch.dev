@@ -147,7 +147,8 @@ test.describe('hero scene', () => {
     // swipe, long after the snap has stopped the page on the pitch.
     await open(page);
     const run = await runLength(page);
-    await swipeFromPhoto(page, [run * 2, ...SWIPE.slice(5)]);
+    // Short of the scene's end in total: past that the page is let go for good.
+    await swipeFromPhoto(page, [run, ...SWIPE.slice(5)]);
     await page.waitForTimeout(600);
     await expectAt(page, run);
     await expect.poll(() => stage(page)).toBe('pitch');
