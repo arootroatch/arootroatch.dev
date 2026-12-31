@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Generate a formatted .docx resume matching the original PDF style."""
 
+from pathlib import Path
+
 from docx import Document
 from docx.shared import Pt, Inches, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -327,6 +329,6 @@ add_bullet('Bachelor of Arts \u2014 Spanish Language and Literature (studied abr
 # ============================================================
 # SAVE
 # ============================================================
-output_path = '/Users/AlexRoot-Roatch/current-projects/nextjs-portfolio/docs/Root-Roatch-Resume.docx'
-doc.save(output_path)
+output_path = Path(__file__).with_name('Root-Roatch-Resume.docx')
+doc.save(str(output_path))
 print(f'Resume saved to {output_path}')

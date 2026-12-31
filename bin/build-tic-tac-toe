@@ -4,7 +4,7 @@
 # into this site, where the home page's game section loads it.
 #
 # Expects the tic-tac-toe repo beside this one:
-#   <parent>/nextjs-portfolio
+#   <parent>/arootroatch.dev
 #   <parent>/tic-tac-toe
 #
 # Usage: bin/build-tic-tac-toe [--no-pull]
