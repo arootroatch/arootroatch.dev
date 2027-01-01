@@ -18,7 +18,7 @@ export const projects: Project[] = [
     tags: ["JavaScript", "MongoDB", "Netlify"],
     image: "/GiftExchange.png",
     links: [
-      { label: "Visit site", href: "https://giftexchangegenerator.netlify.app/" },
+      { label: "Visit site", href: "https://gift-exchange-generator.com/" },
       // { label: "Code", href: "https://github.com/arootroatch/ChristmasGiftExchange" },
     ],
   },
